@@ -1,0 +1,246 @@
+<!-- 
+
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>ERP - Create Database</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #714B67, #875A7B);
+    display: flex;
+    height: 100vh;
+    align-items: center;
+    justify-content: center;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    width: 360px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #714B67;
+    color: white;
+    border: none;
+}
+
+#msg { margin-top: 10px; }
+.success { color: green; }
+.error { color: red; }
+.loading { color: gray; }
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+<h2>Create Database</h2>
+
+<form onsubmit="createDB(event)">
+<input type="password" name="master_password" placeholder="Master Password" required>
+<input type="text" name="db_name" placeholder="Database Name" required>
+<input type="email" name="email" placeholder="Admin Email" required>
+<input type="password" name="password" placeholder="Password" required>
+
+<button>Create Database</button>
+
+</form>
+
+<p id="msg"></p>
+</div>
+
+<script>
+async function createDB(e){
+    e.preventDefault();
+
+    const f = e.target;
+    const msg = document.getElementById("msg");
+
+    msg.className = "loading";
+    msg.innerText = "Creating database...";
+
+    const payload = {
+        master_password: f.master_password.value,
+        db_name: f.db_name.value,
+        email: f.email.value,
+        password: f.password.value
+    };
+
+    try {
+        const res = await fetch("/setup/create-db", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if(res.ok){
+            msg.className = "success";
+            msg.innerText = data.message;
+
+            setTimeout(()=>{
+                window.location.href = "/web/login?db=" + f.db_name.value;
+            }, 1000);
+        } else {
+            msg.className = "error";
+            msg.innerText = data.detail || "Error occurred";
+        }
+
+    } catch(err){
+        msg.className = "error";
+        msg.innerText = "Server error!";
+    }
+}
+</script>
+
+</body>
+</html> -->
+
+
+
+
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Create Database</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg,#714B67,#875A7B);
+    display: flex;
+    height: 100vh;
+    align-items: center;
+    justify-content: center;
+}
+
+.box {
+    background: white;
+    padding: 30px;
+    width: 350px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #714B67;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+#msg {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.success { color: green; }
+.error { color: red; }
+.loading { color: gray; }
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+<h2>Create Database</h2>
+
+<form onsubmit="createDB(event)">
+    <input type="password" name="master_password" placeholder="Master Password" required>
+    <input type="text" name="db_name" placeholder="Database Name" required>
+    <input type="email" name="email" placeholder="Admin Email" required>
+    <input type="password" name="password" placeholder="Password" required>
+
+```
+<button type="submit">Create</button>
+```
+
+</form>
+
+<p id="msg"></p>
+</div>
+
+<script>
+async function createDB(e){
+    e.preventDefault();
+
+    const f = e.target;
+    const msg = document.getElementById("msg");
+
+    msg.className = "loading";
+    msg.innerText = "Creating database...";
+
+    const payload = {
+        master_password: f.master_password.value,
+        db_name: f.db_name.value,
+        email: f.email.value,
+        password: f.password.value
+    };
+
+    try {
+        const res = await fetch("/setup/create-db", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        console.log("Response status:", res.status);
+
+        let data = {};
+        try {
+            data = await res.json();
+        } catch(e){
+            msg.className = "error";
+            msg.innerText = "Invalid server response";
+            return;
+        }
+
+        if(res.ok){
+            msg.className = "success";
+            msg.innerText = data.message || "Database created successfully";
+
+            setTimeout(()=>{
+                window.location.href = "/web/login?db=" + f.db_name.value;
+            }, 1000);
+
+        } else {
+            msg.className = "error";
+            msg.innerText = data.detail || "Error occurred";
+        }
+
+    } catch(err){
+        msg.className = "error";
+        msg.innerText = "Server error!";
+        console.error(err);
+    }
+}
+</script>
+
+</body>
+</html>

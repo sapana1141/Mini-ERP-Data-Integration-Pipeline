@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Warranty Claims</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+}
+
+/* Header */
+.header {
+    background: #714B67;
+    color: white;
+    padding: 15px 20px;
+    font-size: 20px;
+}
+
+/* Container */
+.container {
+    padding: 20px;
+}
+
+/* Card */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Section Title */
+.section-title {
+    grid-column: span 4;
+    margin-top: 25px;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #714B67;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 5px;
+}
+
+/* Grid form */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* Field */
+.field {
+    display: flex;
+    flex-direction: column;
+}
+
+.field label {
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+.field input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Buttons */
+.button-row {
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    background: #714B67;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #5e3d56;
+}
+
+/* Table */
+#tableContainer {
+    margin-top: 25px;
+    display: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    font-size: 13px;
+}
+
+th {
+    background: #eee;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">Warranty Claims</div>
+
+<div class="container">
+
+<div class="card">
+
+<form id="form" class="form-grid"></form>
+
+<div class="button-row">
+    <button onclick="submitForm()">Add Record</button>
+    <button onclick="toggleTable()">View Records</button>
+</div>
+
+</div>
+
+<div id="tableContainer">
+    <table>
+        <thead>
+            <tr id="table-head"></tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const db = params.get("db");
+
+const form = document.getElementById("form");
+const tableHead = document.getElementById("table-head");
+const tableBody = document.getElementById("table-body");
+
+let fields = [];
+
+/*  Format label */
+function formatLabel(field){
+    return field
+        .replaceAll("_", " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+/*  Sections */
+const sections = {
+    "Basic Info": ["date","dealer_name","customer_name","model"],
+    "Technical Info": ["compressor_sr_no","rpm","runhrs"],
+    "Reports": ["frr_no","frr_dt","fsr_no","fsr_dt"],
+    "Details": ["nature_of_complaint","fsr_site_observations"],
+    "Extra": ["open_close","spares_part_replaced","row_hash_id"]
+};
+
+/*  Build form */
+function buildForm(){
+    form.innerHTML = "";
+
+    Object.entries(sections).forEach(([section, fieldsArr]) => {
+
+        form.innerHTML += `<div class="section-title">${section}</div>`;
+
+        fieldsArr.forEach(field => {
+            if(fields.includes(field)){
+                form.innerHTML += `
+                <div class="field">
+                    <label>${formatLabel(field)}</label>
+                    <input name="${field}">
+                </div>`;
+            }
+        });
+    });
+}
+
+/*  Build table header */
+function buildTableHeader(){
+    tableHead.innerHTML = "";
+
+    fields.forEach(field => {
+        tableHead.innerHTML += `<th>${formatLabel(field)}</th>`;
+    });
+}
+
+/*  Load schema */
+async function loadForm(){
+    const res = await fetch(`/warranty/schema`);
+    const data = await res.json();
+
+    fields = data.fields;
+
+    buildForm();
+    buildTableHeader();
+}
+
+/*  Submit */
+async function submitForm(){
+    const formData = Object.fromEntries(new FormData(form).entries());
+
+    await fetch(`/warranty?db=${db}`, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(formData)
+    });
+
+    alert("Record Added!");
+}
+
+/*  Load data */
+async function loadData(){
+    const res = await fetch(`/warranty?db=${db}`);
+    const data = await res.json();
+
+    tableBody.innerHTML = "";
+
+    data.forEach(row => {
+        let tr = "<tr>";
+
+        fields.forEach(f => {
+            tr += `<td>${row[f] || ""}</td>`;
+        });
+
+        tr += "</tr>";
+        tableBody.innerHTML += tr;
+    });
+}
+
+/* 🔥 Toggle table */
+function toggleTable(){
+    const el = document.getElementById("tableContainer");
+
+    if(el.style.display === "none"){
+        el.style.display = "block";
+        loadData();
+    } else {
+        el.style.display = "none";
+    }
+}
+
+/* Init */
+loadForm();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!-- <!DOCTYPE html>
+
+<html>
+<head>
+<title>ERP Dashboard</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    background:#f4f4f4;
+}
+
+/* Top bar */
+.topbar {
+    background:#714B67;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.container {
+    padding:20px;
+}
+
+/* Grid */
+.grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, 180px);
+    gap:20px;
+}
+
+/* App card */
+.card {
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.card:hover {
+    transform:scale(1.05);
+}
+
+.icon {
+    font-size:40px;
+    margin-bottom:10px;
+}
+
+.title {
+    font-weight:bold;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+    <div>ERP SYSTEM</div>
+    <div id="dbName"></div>
+</div>
+
+<div class="container">
+
+<div class="grid">
+
+<div class="card" onclick="openModule('contacts')">
+<div class="icon">👥</div>
+<div class="title">Contacts</div>
+</div>
+
+<div class="card" onclick="openModule('sales')">
+<div class="icon">💰</div>
+<div class="title">Sales</div>
+</div>
+
+<div class="card" onclick="openModule('employees')">
+<div class="icon">🧑‍💼</div>
+<div class="title">Employees</div>
+</div>
+
+<div class="card" onclick="openModule('warranty')">
+<div class="icon">🛠</div>
+<div class="title">Warranty</div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const db = params.get("db");
+
+document.getElementById("dbName").innerText = "DB: " + db;
+
+function openModule(module){
+    const params = new URLSearchParams(window.location.search);
+    const db = params.get("db");
+
+    window.location.href = `/web/module/${module}?db=${db}`;
+}
+</script>
+
+</body>
+</html> -->
+
+
+
+
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>ERP Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f4f4;
+}
+
+.header {
+    background: #714B67;
+    color: white;
+    padding: 15px;
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    width: 150px;
+    text-align: center;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.card:hover {
+    background: #eee;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+Mini ERP | DB: <span id="db"></span>
+</div>
+
+<div class="container">
+
+<div class="card" onclick="openModule('contacts')">Contacts</div>
+<div class="card" onclick="openModule('sales')">Sales</div>
+<div class="card" onclick="openModule('employees')">Employees</div>
+<div class="card" onclick="openModule('warranty')">Warranty</div>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const db = params.get("db");
+
+document.getElementById("db").innerText = db;
+
+function openModule(module){
+    window.location.href = `/web/module/${module}?db=${db}`;
+}
+</script>
+
+</body>
+</html>

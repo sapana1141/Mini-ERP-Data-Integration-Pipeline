@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Contacts</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f4f4;
+}
+
+.header {
+    background: #714B67;
+    color: white;
+    padding: 15px;
+    font-size: 20px;
+}
+
+.container {
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Form */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+input {
+    padding: 10px;
+    border: 1px solid #ccc;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px;
+    background: #714B67;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+/* Table */
+#table {
+    margin-top: 20px;
+    display: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">Contacts</div>
+
+<div class="container">
+
+<div class="card">
+
+<form id="form" class="form-grid">
+    <input name="name" placeholder="Name">
+    <input name="email" placeholder="Email">
+</form>
+
+<button onclick="submitForm()">Add Record</button> <button onclick="loadData()">View Records</button>
+
+</div>
+
+<div id="table">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const db = params.get("db");
+
+async function submitForm(){
+    const form = document.getElementById("form");
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    await fetch(`/contacts?db=${db}`, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(data)
+    });
+
+    alert("Saved");
+    form.reset();
+}
+
+/* 🔥 LOAD DATA */
+async function loadData(){
+    const res = await fetch(`/contacts?db=${db}`);
+    const data = await res.json();
+
+    const tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+
+    data.forEach(row => {
+        tbody.innerHTML += `
+        <tr>
+            <td>${row.name || ""}</td>
+            <td>${row.email || ""}</td>
+        </tr>`;
+    });
+
+    document.getElementById("table").style.display = "block";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!-- <!DOCTYPE html>
+
+<html>
+<head>
+<title>ERP Module</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+}
+
+/* Header */
+.header {
+    background: #714B67;
+    color: white;
+    padding: 15px 20px;
+    font-size: 20px;
+}
+
+/* Container */
+.container {
+    padding: 20px;
+}
+
+/* Card */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* Field */
+.field {
+    display: flex;
+    flex-direction: column;
+}
+
+.field label {
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+.field input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Button */
+button {
+    margin-top: 20px;
+    padding: 10px 15px;
+    background: #714B67;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #5e3d56;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header" id="title"></div>
+
+<div class="container">
+
+<div class="card">
+<form id="form" class="form-grid"></form>
+
+<button onclick="submitForm()">Add Record</button>
+
+</div>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const db = params.get("db");
+
+// 🔥 detect module name dynamically
+const module = window.location.pathname.split("/").pop();
+
+document.getElementById("title").innerText = module.toUpperCase();
+
+const form = document.getElementById("form");
+
+let fields = [];
+
+/* 🔥 Convert db_field → Label */
+function formatLabel(field){
+    return field
+        .replaceAll("_", " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+/* 🔥 Load schema */
+async function loadForm(){
+    try {
+        const res = await fetch(`/${module}/schema`);
+        const data = await res.json();
+
+        fields = data.fields;
+
+        form.innerHTML = "";
+
+        fields.forEach(field => {
+            form.innerHTML += `
+            <div class="field">
+                <label>${formatLabel(field)}</label>
+                <input name="${field}" />
+            </div>`;
+        });
+
+    } catch (err) {
+        alert("Error loading schema");
+    }
+}
+
+/* 🔥 Submit form */
+async function submitForm(){
+    const formData = Object.fromEntries(new FormData(form).entries());
+
+    try {
+        const res = await fetch(`/${module}?db=${db}`, {
+            method:"POST",
+            headers:{ "Content-Type":"application/json" },
+            body: JSON.stringify(formData)
+        });
+
+        if(res.ok){
+            alert("Record Saved!");
+            form.reset();
+        } else {
+            alert("Error saving data");
+        }
+
+    } catch(err){
+        alert("Server error");
+    }
+}
+
+/* Init */
+loadForm();
+</script>
+
+</body>
+</html> -->
+
+
+
+<!-- 
+
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>ERP Module</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f4f4;
+}
+
+.header {
+    background: #714B67;
+    color: white;
+    padding: 15px;
+}
+
+.container {
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 15px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+}
+
+.field input {
+    padding: 8px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px;
+    background: #714B67;
+    color: white;
+    border: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header" id="title"></div>
+
+<div class="container">
+
+<div class="card">
+<form id="form" class="form-grid"></form>
+
+<button onclick="submitForm()">Add Record</button>
+
+</div>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const db = params.get("db");
+
+const module = window.location.pathname.split("/").pop();
+
+document.getElementById("title").innerText = module.toUpperCase();
+
+const form = document.getElementById("form");
+
+let fields = [];
+
+function formatLabel(f){
+    return f.replaceAll("_"," ").toUpperCase();
+}
+
+async function loadForm(){
+    const res = await fetch(`/${module}/schema`);
+    const data = await res.json();
+
+    fields = data.fields;
+
+    fields.forEach(f=>{
+        form.innerHTML += `
+        <div class="field">
+            <label>${formatLabel(f)}</label>
+            <input name="${f}">
+        </div>`;
+    });
+}
+
+async function submitForm(){
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    await fetch(`/${module}?db=${db}`, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(data)
+    });
+
+    alert("Saved");
+    form.reset();
+}
+
+loadForm();
+</script>
+
+</body>
+</html>
+ -->
+
+
+
+
+
+
+
+ <!DOCTYPE html>
+
+<html>
+<head>
+<title>ERP Module</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f4f4;
+}
+
+/* Header */
+.header {
+    background: #714B67;
+    color: white;
+    padding: 15px;
+    font-size: 20px;
+}
+
+/* Container */
+.container {
+    padding: 20px;
+}
+
+/* Card */
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+/* Field */
+.field {
+    display: flex;
+    flex-direction: column;
+}
+
+.field label {
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+.field input {
+    padding: 10px;
+    border: 1px solid #ccc;
+}
+
+/* Buttons */
+.button-row {
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 15px;
+    background: #714B67;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5e3d56;
+}
+
+/* Table */
+#tableContainer {
+    margin-top: 20px;
+    display: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    font-size: 13px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header" id="title"></div>
+
+<div class="container">
+
+<div class="card">
+
+<form id="form" class="form-grid"></form>
+
+<div class="button-row">
+    <button onclick="submitForm()">Add Record</button>
+    <button onclick="toggleTable()">View Records</button>
+</div>
+
+</div>
+
+<div id="tableContainer">
+    <table>
+        <thead>
+            <tr id="thead"></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const db = params.get("db");
+
+// 🔥 detect module name
+const module = window.location.pathname.split("/").pop();
+
+document.getElementById("title").innerText = module.toUpperCase();
+
+const form = document.getElementById("form");
+const thead = document.getElementById("thead");
+const tbody = document.getElementById("tbody");
+
+let fields = [];
+
+/* 🔥 label */
+function formatLabel(field){
+    return field.replaceAll("_", " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+/* 🔥 Load schema */
+async function loadForm(){
+    const res = await fetch(`/${module}/schema`);
+    const data = await res.json();
+
+    fields = data.fields;
+
+    form.innerHTML = "";
+    thead.innerHTML = "";
+
+    fields.forEach(f => {
+
+        // form
+        form.innerHTML += `
+        <div class="field">
+            <label>${formatLabel(f)}</label>
+            <input name="${f}" ${f.includes("email") || f.includes("id") || f.includes("customer") ? "required" : ""}>
+        </div>`;
+
+        // table header
+        thead.innerHTML += `<th>${formatLabel(f)}</th>`;
+    });
+}
+
+/* 🔥 Submit */
+async function submitForm(){
+    const formData = Object.fromEntries(new FormData(form).entries());
+
+
+    const res = await fetch(`/${module}?db=${db}`, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(formData)
+    });
+
+    const data = await res.json();
+
+    if(data.error){
+        alert("❌ " + data.error);
+        return;
+    }
+
+    alert("✅ " + data.message);
+
+    form.reset();
+
+
+}
+
+
+
+/* 🔥 Load data */
+async function loadData(){
+    const res = await fetch(`/${module}?db=${db}`);
+    const data = await res.json();
+
+    tbody.innerHTML = "";
+
+    data.forEach(row => {
+        let tr = "<tr>";
+
+        fields.forEach(f => {
+            tr += `<td>${row[f] || ""}</td>`;
+        });
+
+        tr += "</tr>";
+        tbody.innerHTML += tr;
+    });
+}
+
+/* 🔥 Toggle */
+function toggleTable(){
+    const el = document.getElementById("tableContainer");
+
+    if(el.style.display === "none"){
+        el.style.display = "block";
+        loadData();
+    } else {
+        el.style.display = "none";
+    }
+}
+
+/* Init */
+loadForm();
+</script>
+
+</body>
+</html>

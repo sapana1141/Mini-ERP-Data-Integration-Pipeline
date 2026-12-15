@@ -1,0 +1,25 @@
+# secrets / local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# runtime state
+sync_state.json
+*.log
+
+# data / OS
+*.dump
+*.sql.gz
+pgdata/
+.DS_Store
+Thumbs.db
